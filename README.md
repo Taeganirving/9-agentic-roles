@@ -1,15 +1,15 @@
-# Agentic Starter
+# 9 Agentic Roles
 
-[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/drewcurley)
+Taegan Irving's playbook for AI-assisted coding: nine specialist roles worn in sequence by one agent (Codex), with Taegan deciding and Flux as Review Coordinator gating every push. Works two ways:
 
-A drop-in starter that standardizes how AI coding agents (Claude Code, Codex, Cursor, etc.) collaborate on a project. Works two ways:
+- **Single repo** — the playbook lives in the project repo; `/docs`, `/tasks`, and code live together.
+- **Multi-repo project (workspace model)** — use it as a **shared playbook** that governs a project split across several repos (e.g. `web` / `api` / `infra`) without merging them. The playbook holds project-wide docs + a **cross-repo integration map**; each code repo adopts the playbook's conventions and hooks and keeps its own living memory. This is how a team gets AI to work *across all repos of one project* and make **well-informed** cross-repo changes — an agent changing a contract in one repo *sees which sibling repos consume it* and follows a producer-before-consumer protocol. (Cross-repo safety is **review-enforced, not mechanically guaranteed** — enforcement is per-repo; see the honest limits in [`AGENTS.md` § 6.5](./AGENTS.md).) See the [workspace section below](#multi-repo-the-workspace-model).
 
-- **Single repo** — fork it; the fork *is* your project. `/docs`, `/tasks`, and code live together.
-- **Multi-repo project (workspace model)** — fork it as a **shared playbook** that governs a project split across several repos (e.g. `web` / `api` / `infra`) without merging them. The playbook holds project-wide docs + a **cross-repo integration map**; each code repo adopts the playbook's conventions and hooks and keeps its own living memory. This is how a team gets AI to work *across all repos of one project* and make **well-informed** cross-repo changes — an agent changing a contract in one repo *sees which sibling repos consume it* and follows a producer-before-consumer protocol. (Cross-repo safety is **review-enforced, not mechanically guaranteed** — enforcement is per-repo; see the honest limits in [`AGENTS.md` § 6.5](./AGENTS.md).) See the [workspace section below](#multi-repo-the-workspace-model).
+Taegan decides (president); Flux is vice president/delegator and the Review Coordinator; Codex does all coding.
 
 It encodes:
 
-- **A 9-agent specialist team** with explicit roles, authorities, and conflict-resolution rules.
+- **Nine specialist roles (hats worn in sequence by one agent)** with explicit roles, authorities, and conflict-resolution rules.
 - **A 3-round review cycle** that gates every commit.
 - **Non-negotiable redlines** per agent, calibrated for enterprise / worldwide / high-stakes use.
 - **The 7 strategic lenses** that must clear before any major decision is implemented.
@@ -21,16 +21,15 @@ It encodes:
 
 ## Quickstart
 
-> **Adopting this in a real repo?** Follow **[`ADOPTING.md`](./ADOPTING.md)** — the ordered fork→enforced checklist. It's the difference between conventions that are *enforced* and conventions that merely *look* enforced. The steps below are the 30-second version; `ADOPTING.md` covers the load-bearing parts (CI + branch protection) the quickstart glosses.
+> **Adopting this in a real repo?** Follow **[`ADOPTING.md`](./ADOPTING.md)** — the ordered adopt→enforced checklist. It's the difference between conventions that are *enforced* and conventions that merely *look* enforced. The steps below are the 30-second version; `ADOPTING.md` covers the load-bearing parts (CI + branch protection) the quickstart glosses.
 
-The fast path from fork to first agent session. Everything else in this README and `AGENTS.md` is **reference you consult**, not gospel you must read first.
+The fast path from adoption to first agent session. Everything else in this README and `AGENTS.md` is **reference you consult**, not gospel you must read first.
 
 **Single repo** (most common — the fork *is* your project):
 
 ```sh
 # 1. Copy this starter into your repo (or use it as a template).
-#    Will you pull future updates from this starter? No: git rm -r .starter
-#    (the starter's own history). Yes / not sure: keep it — agents ignore it. (ADOPTING.md § 1)
+# The .starter/ folder is the original starter's own history; agents ignore it. Keep it or remove it with git rm -r .starter — nothing depends on it. (ADOPTING.md § 1)
 # 2. Replace placeholders:
 grep -rl --exclude-dir=.starter '\[insert ' . | xargs $EDITOR   # fill in stack, handles, product name
 # 3. Install the procedure hooks (one-time):
@@ -40,13 +39,13 @@ sh scripts/setup-hooks.sh
 
 → You can **skip the entire [workspace section](#multi-repo-the-workspace-model)** below; it's only for multi-repo projects.
 
-**Multi-repo project** (one product across several repos — the fork is a shared *playbook*): see [Multi-repo: the workspace model](#multi-repo-the-workspace-model) for the five-step adoption path. The short version: fork as `playbook/`, fill in `workspace.manifest.md`, check the code repos out beside it, run `sh playbook/scripts/setup-workspace.sh`, then populate `integration-map.md`.
+**Multi-repo project** (one product across several repos — this repo is the shared *playbook*): see [Multi-repo: the workspace model](#multi-repo-the-workspace-model) for the five-step adoption path. The short version: check it out as `playbook/`, fill in `workspace.manifest.md`, check the code repos out beside it, run `sh playbook/scripts/setup-workspace.sh`, then populate `integration-map.md`.
 
 ---
 
 ## Why this exists
 
-AI coding agents are powerful but inconsistent. The same agent given the same task two weeks apart can produce two very different solutions — different architectural assumptions, different test discipline, different security posture, different awareness of what already exists in the codebase. This starter is the antidote: it gives every agent a stable set of conventions to read at session start, a defined set of specialist roles to inhabit during review, redlines that don't bend under deadline pressure, and a mechanical enforcement layer so the conventions hold even when nobody is watching.
+AI coding agents are powerful but inconsistent. The same agent given the same task two weeks apart can produce two very different solutions — different architectural assumptions, different test discipline, different security posture, different awareness of what already exists in the codebase. This playbook is the antidote: it gives every agent a stable set of conventions to read at session start, a defined set of specialist roles to inhabit during review, redlines that don't bend under deadline pressure, and a mechanical enforcement layer so the conventions hold even when nobody is watching.
 
 It is calibrated for **high-stakes, worldwide, enterprise** software work. There is a documented [scaling-down path](#scaling-down) for smaller teams and lower-stakes projects.
 
@@ -57,7 +56,7 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 ```
 .
 ├── AGENTS.md                       # ⭐ Canonical project conventions. Read this first.
-├── ADOPTING.md                     # ⭐ Fork→enforced checklist. Do this when adopting the starter.
+├── ADOPTING.md                     # ⭐ Adopt→enforced checklist. Do this when adopting the playbook.
 ├── LICENSE                         # MIT.
 ├── CLAUDE.md                       # Thin pointer to AGENTS.md so Claude Code uses the same procedure.
 ├── README.md                       # This file — orientation and walkthrough.
@@ -101,8 +100,7 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 │   ├── T-001.md                    # Parent: bootstrap /docs/ folder.
 │   ├── T-001.1.md … T-001.17.md    # Seeded bootstrap subtasks (Tier 1 + Tier 2; T-001.17 = contracts.md).
 │   └── T-002.md                    # Seeded: adopt the workspace model (multi-repo only).
-├── .starter/                       # NOT your project's: the upstream starter's own tasks/ADRs/reviews.
-│                                   # Delete it if you won't sync upstream; agents ignore it either way.
+├── .starter/                       # NOT this project's: the original starter's own tasks/ADRs/reviews. # Kept as history; agents ignore it either way.
 └── docs/
     ├── README.md                   # Convention for the project's living docs + the Grounding & Completeness Protocol.
     │                               # Agents read every file in /docs/ at session start.
@@ -117,7 +115,7 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 
 ## The two-ledger model
 
-This starter maintains two living ledgers, each with its own rule:
+This playbook maintains two living ledgers, each with its own rule:
 
 - **`/docs/*`** — the project's *understanding and source of truth*: architecture, the exhaustive contract inventory (`contracts.md`), domain, decisions, ownership, onboarding, deployment. Built to a standard — an agent reading only `/docs/` can commit without breaking an existing route, data contract, integration, or behavior (the **Grounding & Completeness Protocol**, `AGENTS.md` § 6.0). Edits require **unanimous 9-agent consensus** plus the standard human approval. Slow on purpose. Wrong facts here propagate into every future session.
 - **`/tasks/*`** — the project's *work-in-flight*: one file per task, tracked through `proposed → in-review → in-progress → completed | blocked | cancelled`. Updated as part of the normal review cycle. Fast on purpose, and parallel-safe — engineers working on different tasks don't collide on a single ledger file.
@@ -126,11 +124,11 @@ This starter maintains two living ledgers, each with its own rule:
 
 ## Multi-repo: the workspace model
 
-Most real projects are **one product across several repos** that can't easily be merged. This starter supports that without a monorepo migration and without submodules. Full spec in [`AGENTS.md` § 6.5](./AGENTS.md); the shape:
+Most real projects are **one product across several repos** that can't easily be merged. This playbook supports that without a monorepo migration and without submodules. Full spec in [`AGENTS.md` § 6.5](./AGENTS.md); the shape:
 
 ```
 <workspace-root>/                 # a plain folder, not a repo
-├── playbook/                     # ← this fork, shared & committed by the team
+├── playbook/                     # ← this playbook, shared & committed
 │   ├── AGENTS.md, .claude/agents/, .githooks/
 │   ├── workspace.manifest.md     # ⭐ the repo roster (web, api, infra, …)
 │   ├── docs/
@@ -147,7 +145,7 @@ Most real projects are **one product across several repos** that can't easily be
 
 **Adopting it (low-friction, mostly scripted):**
 
-1. Fork this starter as your team's **playbook** repo; fill in `workspace.manifest.md` with your repos.
+1. Use this repo as the **playbook**; fill in `workspace.manifest.md` with your repos (WDD 131, CSE 212, CSE 351, Wake Up).
 2. Check the code repos out as **siblings** of `playbook/`.
 3. Run `sh playbook/scripts/setup-workspace.sh` — installs hooks into every repo, reports any that are missing. Re-run after cloning on a new machine or adding a repo.
 4. Turn on the CI mirror in each repo (GitHub Actions by default, or Azure DevOps `azure-pipelines.yml`; `ADOPTING.md` § 4), populate `integration-map.md`, and run each repo's own docs bootstrap. Tracked by the seeded task `tasks/T-002.md`.
@@ -201,7 +199,7 @@ You ask the agent to implement a feature. It does this:
 6. **Runs the regression-safety check** (`AGENTS.md` § 7) — diffs the change against `/docs/contracts.md`, confirms any touched route/schema/event/integration/env var was intended, reflects it back into `contracts.md` (+ `api.md`/`data-model.md`) in the same pull request, and runs the contract/integration/e2e tests that guard it. Records "contracts touched = …; compatibility = …" in the artifact.
 7. **Updates the task file in the same PR** — sets `state: completed`, fills in `branch`, `pr` (number), `review_artifact` path, appends to activity log. (No follow-up "mark it done" PR: the ledger update rides in the work PR, so `completed` reaches `main` only when this PR merges. The merge `commit` SHA isn't hand-recorded — it's derived later if needed.)
 8. **Commits** with a message that references the task identifier: `feat(area): one-line summary T-NNN`. The commit-msg hook blocks any commit missing a Task identifier.
-9. **Pushes immediately** after sign-off (no asking).
+9. **Pushes only after Taegan's explicit approval for that push.**
 10. **Opens a pull request** using `.github/pull_request_template.md` — which already includes slots for all 9 agent sign-offs, 7 strategic lenses (for major decisions), the review artifact link, the regression-safety / contracts-touched section, risk classification, and an explicit redline-cross check.
 11. **At least one human reviewer** approves per `.github/CODEOWNERS`. Continuous Integration runs the procedure mirror (`scripts/ci-checks.sh`, via GitHub Actions or Azure DevOps) — placeholders, secrets, task identifier, `/docs/*` consensus assertion, pull-request template completeness — all server-side, and bypass-proof once `main` requires the checks (`ADOPTING.md` § 5).
 
@@ -252,7 +250,7 @@ For typo fixes, lockfile bumps, comment-only edits, formatter-only churn, and ge
 
 **The bootstrap is taking too long for the team's patience.** Tier 1 is the line that should not move — every engineer needs that context. Tier 2 can be deferred beyond the first sprint *if* it's tracked. Missing Tier 2 past one quarter is a flag.
 
-**I'm a small team and 9 agents feels like overkill.** See `AGENTS.md` § 12 — *Scaling Down*. One human can wear multiple agent hats; the lightweight-review threshold can be raised with a documented Architectural Decision Record; Tier 2 docs can be deferred further. What you should *not* turn off: redlines, hooks + Continuous Integration mirror, unanimous consensus on `/docs/*`.
+**I'm one person and 9 agents feels like overkill.** See `AGENTS.md` § 12 — *Scaling Down*. One human can wear multiple agent hats; the lightweight-review threshold can be raised with a documented Architectural Decision Record; Tier 2 docs can be deferred further. What you should *not* turn off: redlines, hooks + Continuous Integration mirror, unanimous consensus on `/docs/*`.
 
 **My stack isn't represented anywhere.** That's intentional. Search the repo for `[insert ` and fill in your stack details. Examples in the placeholder table (`AGENTS.md` § 10) span major clouds, frameworks, databases, and Continuous Integration providers — but you decide what the project actually uses.
 
@@ -280,9 +278,9 @@ For typo fixes, lockfile bumps, comment-only edits, formatter-only churn, and ge
 
 ---
 
-## Customizing for your team
+## Customizing
 
-The agent definitions in `.claude/agents/*.md` are intentionally written to be edited. If your team needs:
+The agent definitions in `.claude/agents/*.md` are intentionally written to be edited. If you need:
 
 - **Different agents** — add or remove files, update the roster table in `AGENTS.md` § 1.
 - **Different review rounds** — update `AGENTS.md` § 2.
@@ -307,7 +305,7 @@ See `AGENTS.md` § 12 for the full scaling-down guidance. The TL;DR (sic — kep
 
 ## Feedback
 
-If you find a rough edge while using this starter on a real project, write it up as an Architectural Decision Record in your project's `/docs/decisions/` so the next team benefits. Improvements to the starter itself land via pull request against this repository, following the same procedure the starter defines.
+If you find a rough edge while using this starter on a real project, write it up as an Architectural Decision Record in your project's `/docs/decisions/` so the next team benefits. Improvements to the playbook itself land via pull request against this repository, following the same procedure the starter defines.
 
 ## License
 

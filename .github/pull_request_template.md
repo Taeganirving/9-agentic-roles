@@ -1,5 +1,5 @@
 <!--
-pull request template for repos using the agentic_starter conventions.
+pull request template for repos using the 9 agentic roles conventions.
 Read AGENTS.md before opening this pull request. All sections below are required for non-trivial pull requests.
 For trivial pull requests (typo / lockfile bump / etc., per AGENTS.md § 5), keep "Summary" + "Why this is trivial" and delete the rest.
 -->

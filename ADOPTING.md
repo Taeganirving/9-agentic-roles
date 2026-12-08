@@ -1,32 +1,27 @@
-# Adopting this starter — fork → enforced, in order
+# Adopting this playbook — adopt → enforced, in order
 
-This is the one checklist that takes a fork from "files copied" to "the conventions
+This is the one checklist that takes this playbook from "files copied" to "the conventions
 are actually enforced." **Do these in order.** The framework's whole value is
 *enforcement* — until branch protection + an active CI check are in place, every
 gate (hooks, review cycle, redlines) is advisory and a `--no-verify` push to `main`
 bypasses all of it. That includes Claude Code's push prompts in `.claude/settings.json`:
 they catch a push that names a protected branch, but not a bare `git push` while on `main`.
 
-> **Single repo vs. multi-repo:** if your project spans several repos, this fork is
+> **Single repo vs. multi-repo:** if your project spans several repos, this repo is
 > the shared **playbook** — do steps 1–6 in the playbook, then repeat steps 3–5
 > (hooks + CI + branch protection) in **each** code repo. See `AGENTS.md` § 6.5.
 
 ---
 
-## 1. Fork / copy the repo
+## 1. Copy the repo
 Use it as a template or copy the tree into a fresh repo. Keep the directory layout.
 
-`LICENSE` is the starter's MIT license. Keep it, because MIT requires the notice to stay
+`LICENSE` is the playbook's MIT license (the copyright line stays — MIT requires it). Keep it, because MIT requires the notice to stay
 with copies of these files. Your own code can carry whatever terms you choose.
 
-**Then decide about `.starter/`: will you pull future updates from this starter?**
-- **No** (template copy, no upstream sync): `git rm -r .starter` in your first PR. It is the
-  starter's own task and decision history, and nothing depends on it.
-- **Yes, or not sure:** keep it. Agents ignore it (`AGENTS.md` session start), and deleting
-  it would cause a conflict on every sync. You can delete it later. Pick "keep" if you might
-  ever add the starter as an upstream remote.
+The `.starter/` folder is the original starter's own task and decision history. Nothing depends on it. Keep it as history, or remove it with `git rm -r .starter` in your first PR. Agents ignore it either way.
 
-**Then decide about the overview deck.** It describes this starter, not your project, and
+**Then decide about the overview deck.** It describes the original starter, not your projects, and
 nothing depends on it. CI builds and compares it only on PRs that touch it or its CI
 wiring (`scripts/ci-deck-needed.sh` lists those files); other PRs get a quick SKIP. To drop it, remove all three files in one PR:
 `git rm Agentic-Starter-Overview.pptx scripts/build_deck.py scripts/requirements-deck.txt`.
@@ -37,65 +32,11 @@ suite as well, remove the `deck` job from both CI files. On Actions, first remov
 Azure, § 5 requires only the overall check, which avoids this.
 
 Your `tasks/` and `docs/` start clean: the docs-bootstrap seeds (`T-001*`, `T-002`) plus
-templates. Code and docs that cite **"starter T-0NN"** mean the upstream repo's
+templates. Code and docs that cite **"starter T-0NN"** mean the original starter's
 `.starter/tasks/T-0NN.md`, not your own T-0NN. Both ledgers use `T-NNN` IDs, so in a synced
 repo `git log --grep T-NNN` can match starter commits too.
 
-**Existing forks only: syncing across this change (starter T-015).** Upstream moved its own
-history out of `tasks/` and `docs/` into `.starter/`. If the sync conflicts:
-
-- **`tasks/INDEX.md`:** delete the rows for tasks whose files now live in `.starter/tasks/`
-  and keep your own.
-- **A modify/delete conflict on a starter task, ADR or review file:** keep the file at its
-  new path under `.starter/`, even if you had deleted it before. Those files are inert, and
-  the ledger test checks that the folder is complete. If you don't want the starter's history
-  at all, remove the whole folder instead: `git rm -r .starter`.
-
-The sync also adds two CI steps:
-
-- `scripts/test/test-task-ledgers.sh` fails if a seed task (`tasks/T-001*.md`,
-  `tasks/T-002.md`) is missing: restore it from upstream and set `state: cancelled` instead
-  of deleting it. While you keep `.starter/`, it also checks that the shipped docs don't
-  point into `.starter/` at a file that isn't there, or at a starter file's old path.
-- `scripts/test/test-ci-wiring.sh` fails if any `scripts/test/test-*.sh` isn't a step in
-  both `azure-pipelines.yml` and the GitHub workflow, written `sh scripts/test/<name>.sh`.
-  If you added suites of your own, wire them into both files that way.
-
-**Existing forks only: syncing the deck refresh (starter T-016).** CI gains a `deck` job
-that needs Python 3 with `venv`, and access to PyPI or to your own index through
-`PIP_INDEX_URL`. If you changed the deck, the suite fails until you drop it as above, or
-move your edits into `scripts/build_deck.py`, update the expected values in `test-deck.sh`,
-and regenerate from the repo root:
-`python3 -m venv ../deck-venv && ../deck-venv/bin/python -m pip install --require-hashes --only-binary :all: -r scripts/requirements-deck.txt && ../deck-venv/bin/python scripts/build_deck.py`.
-A PyPI outage turns the required check red: re-run it, and don't use the § 5 break-glass.
-
-**Existing forks only: syncing the push rules (starter T-017).** `scripts/test/test-claude-settings.sh`
-fails if `.claude/settings.json` loses a push rule or `.githooks/pre-push` protects a branch
-with no rule. Keep the rules, or add one for your branch: `"Bash(git push *<branch>*)"`.
-
-**Existing forks only: syncing GitHub Actions on by default (starter T-022).** The GitHub
-workflow moves from `.github/workflows-disabled/` to `.github/workflows/`, so it starts
-running on your PRs as soon as you sync, if Actions is enabled for your repo. If you run
-only Azure DevOps, keep it parked: `git mv .github/workflows/checks.yml
-.github/workflows-disabled/checks.yml` in the sync PR (or disable the workflow in the
-Actions tab). If your org allows only some actions, allow `actions/checkout`, or every PR
-gets a red check from it. On private repos, see § 4a for the minutes it uses.
-
-**Existing forks only: syncing the plan-approval gate (starter T-026).** `AGENTS.md` § 7
-gains step 4b: after the agents review a plan, the owner/DRI approves it, and their exact
-words go in the task's activity log before any build. It is review-enforced. Expect the agent to stop
-after every plan review and wait for your reply: solo repos now get a human gate on every plan, where before the
-only human check was a PR that needs 0 approvals. Tasks already `in-progress`, or whose plan review
-has already finished, when you sync are grandfathered. While `.starter/` exists, `scripts/test/test-task-ledgers.sh` greps
-anchor sentences in `AGENTS.md`, `README.md`, `ADOPTING.md`, `tasks/README.md`,
-`tasks/_TEMPLATE.md`, `.github/pull_request_template.md` and the analyst and
-review-coordinator agent files: if you reworded them, keep those sentences. If you
-edited the overview deck, rebuild it (see the starter T-016 note).
-
-**Existing forks only: syncing the hook file modes (starter T-018).** Upstream now commits the
-hooks as executable. If you ran `setup-hooks.sh`, the sync can stop with "commit your changes
-or stash them" on `.githooks/*`. If those files show no changes of your own in `git diff`
-beyond the mode, run `git restore .githooks`, sync again, then `sh scripts/setup-hooks.sh`.
+Historical sync notes for the original starter's own changes were removed when this playbook was detached; there is no upstream to sync from.
 
 ## 2. Replace every placeholder
 ```sh
@@ -121,7 +62,7 @@ on purpose.
 
 Either way, **land `scripts/` on `main` before requiring any check.** A PR build runs the
 gate from the *target* branch (`scripts/ci-pr-checks.sh`, starter T-014), so it fails
-closed while `main` has no `scripts/ci-checks.sh`. Merge the starter's files first.
+closed while `main` has no `scripts/ci-checks.sh`. Merge the playbook's files first.
 
 > ⚠️ **Running isn't enforcing.** A check that runs but isn't required blocks nothing,
 > and `--no-verify` bypasses the hooks. The server-side gate exists only once § 5
@@ -130,13 +71,13 @@ closed while `main` has no `scripts/ci-checks.sh`. Merge the starter's files fir
 ### 4a. GitHub Actions (default: runs once the file is on `main`)
 `.github/workflows/checks.yml` runs on every PR and every push to `main`.
 1. **Make sure Actions can run.** A repo created from the template, or copied, runs it
-   right away. A true GitHub fork has Actions off until you enable it in its Actions tab.
+   right away. A repo copied from a fork has Actions off until you enable it in its Actions tab.
    If Actions is disabled for your org or repo, the workflow never runs and nothing
    fails: you get no checks and no warning. Use 4b, and don't require the Actions checks.
 2. **Settings → Actions → General:** allow `actions/checkout` (the only action the
    workflow uses; it's pinned to a commit SHA), set the default workflow permissions to
    read, require approval before workflows run for outside contributors, and require
-   actions to be pinned to a full-length commit SHA. Fork PRs already get a read-only
+   actions to be pinned to a full-length commit SHA. PRs from forks already get a read-only
    token and no secrets; approval stops strangers spending your minutes. Turn on
    Dependabot alerts (Settings → Code security) so you hear about a new `actions/checkout`
    release, then bump the pinned SHA by hand: Dependabot's own PRs carry no Task ID and
@@ -178,7 +119,7 @@ close and reopen the PR.
 4. (Optional) to enable the PR-body template check, add a **secret** pipeline variable
    `GITHUB_TOKEN` holding a fine-grained token for this repo only, with read-only **Pull
    requests** access and an expiry. Without it the step is skipped with a warning.
-5. **Fork PRs** (pipeline → Triggers → Pull request validation): leave **"Make
+5. **PRs from forks** (pipeline → Triggers → Pull request validation): leave **"Make
    secrets available to builds of forks" off** and require a team member's comment
    before a fork build runs. The checkout uses `persistCredentials: true`, so a
    build's job token is visible to the pipeline YAML — which a PR can edit.
@@ -221,10 +162,11 @@ Branch protection is what makes every other gate real. Configure on GitHub:
 > let you approve your own PR, so on a **one-person repo, set required approvals to `0`**
 > (and leave code-owner review **off**) — otherwise every PR deadlocks. You still get
 > every *mechanical* gate: no direct push to `main`, PR-based history, required CI
-> check, no force-push. **The moment a second maintainer joins, raise approvals to ≥1
-> and turn on "Require review from Code Owners"** — that restores the human peer-review
-> gate. This is the one protection setting that scales with team size; everything else
-> stays the same.
+> check, no force-push. And solo repos now get a human gate: the owner still approves
+> the reviewed plan before any code (AGENTS.md § 7 step 4b). **The moment a second
+> maintainer joins, raise approvals to ≥1 and turn on "Require review from Code
+> Owners"** — that restores the human peer-review gate. This is the one protection
+> setting that scales with team size; everything else stays the same.
 
 > **What CI can't protect on its own.** A PR build runs the PR's own pipeline YAML,
 > and no file in the repo can stop a PR from editing it. The gate logic and the
