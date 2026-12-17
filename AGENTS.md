@@ -4,7 +4,7 @@
 > It is read at the start of every session by every agent.
 > `CLAUDE.md` mirrors this file so Claude Code and Codex follow the same procedure.
 >
-> **Setting up a fork?** The conventions here are only *enforced* once branch protection + an active CI check are in place. Follow **[`ADOPTING.md`](./ADOPTING.md)** — the ordered fork→enforced checklist — before relying on any gate.
+> **Setting up this playbook?** The conventions here are only *enforced* once branch protection + an active CI check are in place. Follow **[`ADOPTING.md`](./ADOPTING.md)** — the ordered adopt→enforced checklist — before relying on any gate.
 
 ---
 
@@ -34,7 +34,7 @@ If anything below contradicts this summary, the section below wins — flag the 
 
 Every agent — regardless of which command-line tool/integrated development environment invoked it — must run this procedure before answering the user's first request of a session.
 
-> **Single-repo or multi-repo?** This starter supports two shapes. **(a) Single repo:** the fork *is* the project; `/docs`, `/tasks`, and the code all live in one repo — run Steps 1–4 against that repo and ignore the workspace step. **(b) Multi-repo project (workspace model):** the fork is a *shared playbook* that governs a project split across several repos checked out side by side; the playbook holds project-level `docs/` + `integration-map.md` + `workspace.manifest.md`, and each code repo carries its own `docs/`/`tasks`/hooks. Do Step 0 first to tell which you're in. See § 6.5 for the multi-repo model in full.
+> **Single-repo or multi-repo?** This starter supports two shapes. **(a) Single repo:** the playbook *is* the project; `/docs`, `/tasks`, and the code all live in one repo — run Steps 1–4 against that repo and ignore the workspace step. **(b) Multi-repo project (workspace model):** this repo is the *shared playbook* that governs a project split across several repos checked out side by side; the playbook holds project-level `docs/` + `integration-map.md` + `workspace.manifest.md`, and each code repo carries its own `docs/`/`tasks`/hooks. Do Step 0 first to tell which you're in. See § 6.5 for the multi-repo model in full.
 
 ### Step 0 — Detect the workspace (multi-repo projects)
 1. Look for a **`workspace.manifest.md`** — in the current repo root, or in a sibling/parent `playbook/` directory. Its presence means you are in the **workspace model**.
@@ -58,7 +58,7 @@ Every agent — regardless of which command-line tool/integrated development env
 2. For any **in-flight** task that looks relevant, open its per-task file at `tasks/T-NNN.md` for full context (description, acceptance criteria, activity log).
 3. If the user's request relates to an existing task, reference its ID (`T-NNN`) in your reply rather than starting a parallel thread of work.
 4. New task? Copy `tasks/_TEMPLATE.md`, pick the next free ID, set `state: proposed`. **One file per task** — never bulk-rewrite the ledger.
-5. **`tasks/` is this project's ledger. Ignore `.starter/`** if it exists: it is the upstream starter's own task and decision history, not this project's state. Never read it for project work, and exclude it when searching for a task ID (`grep -r T-NNN --exclude-dir=.starter`). A comment saying "starter T-0NN" refers to that upstream history. The one exception is when you are changing the starter itself upstream; then `.starter/README.md` says where its ledger and review artifacts go.
+5. **`tasks/` is this project's ledger. Ignore `.starter/`** if it exists: it is the original starter's own task and decision history, not this project's state. Never read it for project work, and exclude it when searching for a task ID (`grep -r T-NNN --exclude-dir=.starter`). A comment saying "starter T-0NN" refers to that history. The one exception is when you are changing the original starter itself; then `.starter/README.md` says where its ledger and review artifacts go.
 
 ### Step 3 — If `/docs` is empty or missing
 This is the **first and only task** for the session until it's resolved. Tell the user:
@@ -78,6 +78,8 @@ No agent may add, edit, or remove anything in `/docs` unilaterally. Every change
 ## 1. The Agent Team (9 Specialists)
 
 Every significant piece of work is reviewed by these 9 specialists before it ships. Each owns a domain and **wins** conflicts within it (§ 3).
+
+> **How Taegan runs the nine roles:** the nine roles are hats worn in sequence by one agent (Codex), not nine separate agents. Taegan decides (president); Flux is vice president/delegator and the Review Coordinator who gates pushes and verifies against the rubric/spec; Codex does all coding. The 'parallel within a round' wording in § 2 and the agent files describes Claude Code subagents; in Taegan's Codex setup the same rounds run role-by-role in sequence.
 
 | # | Agent | Role | Wins on |
 |---|-------|------|---------|
@@ -122,6 +124,8 @@ When agents disagree, these defaults apply unless explicitly overridden by the u
 
 ### When humans disagree (multi-engineer teams)
 
+In this setup there is one human: Taegan Irving is the DRI for every area unless `CODEOWNERS` says otherwise.
+
 The defaults above resolve **agent vs agent** conflicts. When two **humans** disagree on the same call, the resolution path is:
 
 1. **Named Directly Responsible Individual decides.** Every code area has a Directly Responsible Individual in `/docs/ownership.md` (and `.github/CODEOWNERS`). The Directly Responsible Individual for the affected area is the tiebreaker.
@@ -135,7 +139,7 @@ Unresolvable conflicts are surfaced to the human Directly Responsible Individual
 
 ## 4. The 7 Strategic Lenses
 
-Every **major** decision — architecture, feature scope, pricing, tooling, or anything else that shapes the direction of Verification Engine (AI-powered legacy system modernizer) — must be evaluated through all 7 lenses **before** implementation. Each lens is a stand-in for a stakeholder whose perspective is easy to miss when an engineer or AI agent is heads-down on the work.
+Every **major** decision — architecture, feature scope, pricing, tooling, or anything else that shapes the direction of a project governed by this playbook — must be evaluated through all 7 lenses **before** implementation. Each lens is a stand-in for a stakeholder whose perspective is easy to miss when an engineer or AI agent is heads-down on the work.
 
 1. **CEO Lens** — Does this fit the strategy? What's the story to the board / leadership / public if it succeeds? If it fails? Any internal political risk in choosing this path?
 2. **Purchasing Lens** — Cost vs. value? Security and compliance posture? Vendor lock-in and third-party risk? Would the procurement / legal team approve the dependencies?
@@ -246,15 +250,15 @@ Tier 2 slipping past the first sprint is a process failure and should be retrosp
 
 ## 6.5 Multi-Repo Projects — The Workspace Model
 
-Many real projects are **one product split across several repos** (e.g. `web`, `api`, `infra`) that can't or shouldn't be merged into a monorepo. This starter supports that without losing cross-repo safety. The mechanism is deliberately low-friction: no submodules, no repo consolidation — just a shared playbook, a manifest, a central integration map, and a setup script.
+Many real projects are **one product split across several repos** (e.g. `web`, `api`, `infra`) that can't or shouldn't be merged into a monorepo. This playbook supports that without losing cross-repo safety. The mechanism is deliberately low-friction: no submodules, no repo consolidation — just a shared playbook, a manifest, a central integration map, and a setup script.
 
 ### The shape
 
-The forked starter stops being "one project's repo" and becomes a **shared playbook** the team forks, commits, and shares. It sits beside the code repos in a **workspace** folder:
+The playbook stops being "one project's repo" and becomes a **shared playbook** Taegan commits and shares across his projects. It sits beside the code repos in a **workspace** folder:
 
 ```
 <workspace-root>/                 # a plain folder, not a repo
-├── playbook/                     # ← the forked starter (shared, team-committed)
+├── playbook/                     # ← this playbook (shared, committed)
 │   ├── AGENTS.md, CLAUDE.md      #    the conventions (this file)
 │   ├── .claude/agents/           #    the 9 specialists
 │   ├── .githooks/                #    hook templates, installed into each repo
@@ -280,7 +284,7 @@ The forked starter stops being "one project's repo" and becomes a **shared playb
 
 ### Adopting the model (the manual steps, scripted)
 
-1. Fork this starter as the team's **playbook** repo. Replace placeholders (§ 10), fill in `workspace.manifest.md` with the project's repos.
+1. Use this repo as the **playbook**. Replace placeholders (§ 10), fill in `workspace.manifest.md` with the project's repos.
 2. Check out the code repos as **siblings** of `playbook/` under the workspace root.
 3. Run `sh playbook/scripts/setup-workspace.sh` — it installs the playbook's hooks into **every** repo (`core.hooksPath`) and reports any repo from the manifest that isn't checked out. Re-run whenever a repo is added.
 4. Ensure each code repo also runs the **CI mirror** so `--no-verify` can't bypass the gates server-side. Hooks are per-repo; CI must be too. That's GitHub Actions (`.github/workflows/checks.yml`, on by default) or Azure DevOps (`azure-pipelines.yml`, one pipeline per repo); see `ADOPTING.md` § 4. **Co-install the matching `.github/pull_request_template.md`** — the pipeline's PR-body check asserts the template's section headings, so a repo running the pipeline without the template will fail every PR. A repo that skips CI entirely has *no* server-side backstop, so `--no-verify` fully bypasses its gates — don't.
@@ -365,7 +369,7 @@ All work happens on feature branches. **No direct pushes to `main`.**
    - Run the test levels that exercise the touched contracts (contract tests, integration tests, end-to-end per `testing.md`). A green unit suite alone does not satisfy this step.
    - State in the review artifact: *"Regression-safety: contracts touched = […]; reflected in docs = yes/no; cross-repo consumers = none | [repo:surface]; compatibility = backward-compatible | migration at <path>."* "None" is a valid answer and must be stated explicitly, not omitted.
 9. **Commit** — only after all required agents sign off, tests pass, and the regression-safety check is recorded. **Include the task-file update in this same commit** (not a follow-up PR): set **State → `completed`**, fill in **Branch**, **Review artifact** path, and **PR number** once known (amend the last commit, or push it as the PR's final commit), and append to the activity log. **Do not hand-record the merge SHA** — you can't know your own commit's SHA inside it, and chasing it after merge is exactly what spawns noisy follow-up PRs. The `commit` field is optional and derived later (`git log --grep T-NNN`); the INDEX regen can backfill it. See the note below on why marking `completed` pre-merge is safe.
-10. **Push** immediately after sign-off. Don't ask, just push.
+10. **Push** only after Taegan's explicit approval for that push. Ask once, with a one-line summary of what the push contains; silence is never a yes.
 11. Open a pull request using `.github/pull_request_template.md`. Link the review artifact. Add the PR number to the task file's `pr:` field and push that as the final commit.
 12. **Human review:** at least one approver per `.github/CODEOWNERS` for the affected paths, in addition to all required agent sign-offs. Agent sign-off does not replace human review — they're complementary.
 13. Continuous Integration must pass before merge. The procedure checks run server-side via `scripts/ci-checks.sh` (the CI mirror of `.githooks/`) — bypassing local hooks with `--no-verify` does not bypass Continuous Integration. See **CI provider** below for which system runs it.
@@ -403,28 +407,7 @@ Two CI systems are supported and run the same checks; pick by where your pipelin
 
 Stack-specific lint/format/type-check hooks are configured separately via `.pre-commit-config.yaml` (template, mostly commented).
 
-### Keeping a fork in sync with the starter (upstream sync)
-
-The team's playbook is a **fork** — tweak it freely, but keep pulling improvements to the shared procedure so forks don't rot into incompatible dialects. One-time, on the fork:
-
-```sh
-git remote add upstream <url-of-the-canonical-agentic_starter>
-```
-
-Periodically (e.g. once a sprint), pull upstream changes to the **policy files** and resolve conflicts in favor of your local tweaks where they're intentional:
-
-```sh
-git fetch upstream
-git merge upstream/main          # or: git cherry-pick the policy commits you want
-```
-
-The policy surface worth syncing: `AGENTS.md`, `.claude/agents/*.md`, `.githooks/*`, `scripts/*` (incl. `ci-checks.sh`, `aggregate-docs.sh`), `.github/pull_request_template.md`, `azure-pipelines.yml`, `.github/workflows/checks.yml` (or its parked path), `.placeholder-allow`, `docs/README.md`, and the task `_TEMPLATE.md`. Your *content* — filled-in placeholders, real `contracts.md`, real tasks — is yours and won't conflict if you kept it out of the template files.
-
-Two cautions, because this merge touches the files that gate everything:
-- **Treat the upstream merge as a config/infra change** — run it through the review cycle (Architect + Ops per § 5). A careless conflict resolution in `.githooks/*`, `scripts/ci-checks.sh`, or `azure-pipelines.yml` can silently weaken or disable a gate, and nothing else will catch it. Diff the resolved hooks/CI against upstream to confirm no gate was dropped. "Resolve in favor of local" is the wrong default *for the enforcement files specifically*.
-- **`workspace.manifest.md` and `docs/integration-map.md` are templates you fill in place**, so they *will* conflict on upstream sync (unlike `contracts.md`, which lives in each repo, not the template). Expect it; reconcile structure-from-upstream with your-content-preserved. A bad resolution here is caught by the `/docs/*` consensus gate.
-
-Record any intentional divergence from upstream as an Architectural Decision Record in `decisions/` so the next person knows it's deliberate, not drift.
+### No upstream — this playbook is standalone. This playbook was detached from its upstream (`drewcurley/agentic-playbook`) and is now standalone — there is no upstream to sync from. Improvements land as ordinary PRs against this repo. The MIT license and its copyright line stay in `LICENSE`. Record intentional divergences from the original starter as Architectural Decision Records in `decisions/`.
 
 ---
 
@@ -486,7 +469,7 @@ Artifacts live in `/docs/reviews/<branch>/<round>.md` once the docs folder exist
 
 ## 10. Stack-Agnostic Placeholders
 
-This starter is intentionally stack-neutral. Replace the bracketed placeholders below in your fork. Search the repo for `[insert ` to find every one.
+This starter is intentionally stack-neutral. Replace the bracketed placeholders below in this playbook. Search the repo for `[insert ` to find every one.
 
 | Placeholder | Replace with |
 |-------------|--------------|
@@ -502,8 +485,8 @@ This starter is intentionally stack-neutral. Replace the bracketed placeholders 
 | Playwright | Playwright / Cypress / Selenium / etc. |
 | pip | pnpm / npm / yarn / pip / poetry / cargo / etc. |
 | Python 3.12+ | TypeScript / Python / Go / Rust / etc. |
-| iHack 2026 team (Taegan Irving and Eli Kearl) | Your team or org name |
-| Verification Engine (AI-powered legacy system modernizer) | The product/project this repo builds |
+| Taegan Irving — solo; Flux as Review Coordinator, Codex as builder | Who runs this playbook |
+| WDD 131 / CSE 212 / CSE 351 coursework and the Wake Up game | The projects this playbook governs (see workspace.manifest.md) |
 | Developers modernizing legacy applications | Who this product is for |
 | Environment variables and a gitignored .env file | AWS Secrets Manager / GCP Secret Manager / Vault / Doppler / 1Password / etc. |
 | `[insert repo-N dir]` / `[insert role …]` / `[insert git URL]` *(workspace model)* | The repos that make up the project — fill in `workspace.manifest.md` and `docs/integration-map.md`. |
@@ -515,7 +498,7 @@ Agents should **flag** any unreplaced `[insert …]` they encounter during revie
 ## 11. Tool-Specific Notes
 
 - **Claude Code** — Subagents live in `.claude/agents/*.md` and are invokable via the `Task` / `Agent` tool. `CLAUDE.md` exists and points back to this file.
-- **Codex** — Reads this `AGENTS.md` natively. The `.claude/agents/*.md` files double as plain-markdown role briefs; copy / paste them into a system prompt when emulating a specialist.
+- **Codex** — Reads this `AGENTS.md` natively. The `.claude/agents/*.md` files double as plain-markdown role briefs; copy / paste them into a system prompt when emulating a specialist. In Taegan's setup, Codex wears the nine hats in sequence (see § 1); the `.claude/agents/*.md` files are the role briefs.
 - **Cursor / other agents** — Same convention: point the tool at `AGENTS.md` first.
 
 The goal is **identical procedure regardless of which command-line tool the engineer uses**.
@@ -547,4 +530,4 @@ Tier 1 of the docs bootstrap (§ 6) is the line that should not move regardless 
 
 ### The honest tradeoff
 
-This procedure adds friction. That is the point. The friction is intended to catch the failures that are expensive in this kind of work. If your work *isn't* this kind of work — if you're prototyping for a demo, exploring a research question, or building something that doesn't need to survive contact with the real world — fork the starter, simplify it for your context, and document what you removed and why in an Architectural Decision Record. Don't pretend the full procedure is running when it isn't.
+This procedure adds friction. That is the point. The friction is intended to catch the failures that are expensive in this kind of work. If your work *isn't* this kind of work — if you're prototyping for a demo, exploring a research question, or building something that doesn't need to survive contact with the real world — take this playbook, simplify it for your context, and document what you removed and why in an Architectural Decision Record. Don't pretend the full procedure is running when it isn't.

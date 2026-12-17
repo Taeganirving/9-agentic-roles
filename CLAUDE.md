@@ -17,6 +17,7 @@
 - Subagents are defined in [`.claude/agents/`](./.claude/agents/). Invoke them via the `Task` / `Agent` tool, one per specialist.
 - The Review Coordinator (`.claude/agents/review-coordinator.md`) is the entry point when running a review cycle — it dispatches the other agents.
 - Project permissions and settings live in [`.claude/settings.json`](./.claude/settings.json).
+- In Taegan's setup the nine roles are hats worn in sequence by one agent (Codex); the `.claude/agents/` files are the role briefs, not separate agents.
 
 ## Anything not covered here
 

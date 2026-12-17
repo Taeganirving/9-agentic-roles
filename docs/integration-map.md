@@ -16,17 +16,14 @@ cross-repo dependency listed, not a sample. Changes require the /docs/*
 unanimous-consensus gate.
 -->
 
-# Integration Map — Verification Engine (AI-powered legacy system modernizer)
+# Integration Map — 9 Agentic Roles (Taegan Irving's projects)
 
 > **The seams between repos.** Read this before changing any documented contract.
 > If your change touches a row below, the **consumer** repo(s) are in your blast
 > radius — run the cross-repo regression-safety check in `AGENTS.md` § 7.
 >
 > Repos and their individual contract inventories are listed in
-> [`../workspace.manifest.md`](../workspace.manifest.md). (Relative paths in this
-> template assume the adopted workspace layout — this file at `playbook/docs/` and
-> the manifest at `playbook/`. In the unadopted starter fork the manifest is at the
-> repo root, one level up from where the link resolves.)
+> [`../workspace.manifest.md`](../workspace.manifest.md). The manifest is at the playbook repo root (`../workspace.manifest.md`).
 >
 > ⚠️ **Residual risk — a missing edge here is undetectable by tooling.** Because the
 > repos are separate, no git hook or CI in one repo can see that another repo added
@@ -51,8 +48,7 @@ unanimous-consensus gate.
 
 | # | Consumer (repo → code site) | Producer (repo → endpoint) | Contract (shape) | Auth / credential + rotation | Version + deprecation window |
 |---|------------------------------|-----------------------------|------------------|------------------------------|------------------------------|
-| 1 | [insert repo → file] | [insert repo → `METHOD /path`] | [request/response shape or link to producer's contracts.md] | [e.g. service JWT minted by api, rotated via `KEY`] | [e.g. v2; old shape supported ≥ 1 release] |
-| … | | | | | |
+| 1 | No verified edges yet — TBD. No cross-repo calls/events/stores/packages have been verified between these repos; do not assume any exist. | | | | |
 
 ## 2. Events / messages / webhooks
 
@@ -62,8 +58,7 @@ unanimous-consensus gate.
 
 | # | Producer (repo → emit site) | Consumer(s) (repo → handler) | Event + schema (+ version) | Delivery guarantee | Idempotent consumer required? | Old-schema tolerance |
 |---|------------------------------|------------------------------|-----------------------------|--------------------|-------------------------------|----------------------|
-| 1 | [insert repo → file] | [insert repo → handler] | [event name + payload schema or link; v1] | [at-least-once / ordered] | yes/no | [e.g. accept v1 ≥ 30 days] |
-| … | | | | | | |
+| 1 | No verified edges yet — TBD. No cross-repo calls/events/stores/packages have been verified between these repos; do not assume any exist. | | | | | |
 
 ## 3. Shared environment / config contracts
 
@@ -71,8 +66,7 @@ unanimous-consensus gate.
 
 | # | Provided by (repo) | Consumed by (repo → read site) | Key | Required? | Notes |
 |---|--------------------|-------------------------------|-----|-----------|-------|
-| 1 | [insert repo] | [insert repo → file] | `[insert KEY]` | yes/no | [default, format, rotation] |
-| … | | | | | |
+| 1 | No verified edges yet — TBD. No cross-repo calls/events/stores/packages have been verified between these repos; do not assume any exist. | | | | |
 
 ## 4. Shared data stores / schemas
 
@@ -95,8 +89,7 @@ unanimous-consensus gate.
 
 | # | Writer (repo, single/multi) | Reader(s) (repo → query site) | Store + object | Shape contract the reader depends on | Invariant that must hold |
 |---|------------------------------|-------------------------------|----------------|--------------------------------------|--------------------------|
-| 1 | [insert repo — single-writer] | [insert repo → file] | [DB.table / bucket] | [exact columns/types/fields + read pattern] | [e.g. soft-delete only; money in minor units] |
-| … | | | | | |
+| 1 | No verified edges yet — TBD. No cross-repo calls/events/stores/packages have been verified between these repos; do not assume any exist. | | | | |
 
 ### 4a. Derived / denormalized cross-repo data
 
@@ -105,8 +98,7 @@ unanimous-consensus gate.
 
 | # | Source of truth (repo → object) | Derived copy (repo → object) | Reconciliation strategy | Staleness tolerance |
 |---|----------------------------------|------------------------------|-------------------------|---------------------|
-| 1 | [insert repo → object] | [insert repo → object] | [event-driven / scheduled rebuild / on-read] | [e.g. ≤ 5 min] |
-| … | | | | |
+| 1 | No verified edges yet — TBD. No cross-repo calls/events/stores/packages have been verified between these repos; do not assume any exist. | | |
 
 ## 5. Shared libraries / packages
 
@@ -114,8 +106,7 @@ unanimous-consensus gate.
 
 | # | Publisher (repo → package) | Dependents (repo) | Versioning | Breaking-change policy |
 |---|-----------------------------|-------------------|------------|------------------------|
-| 1 | [insert repo → `@scope/pkg`] | [insert repo(s)] | [semver?] | [deprecation window] |
-| … | | | | |
+| 1 | No verified edges yet — TBD. No cross-repo calls/events/stores/packages have been verified between these repos; do not assume any exist. | | | |
 
 ## Cross-cutting cross-repo invariants
 
@@ -123,8 +114,7 @@ unanimous-consensus gate.
 > Example: "auth tokens issued by `api` are validated by `web` using the shared JWKS — rotating
 > the signing key requires a coordinated change in both."
 
-- [insert invariant — and what breaks across repos if violated]
-- …
+- No verified cross-repo invariants yet — TBD.
 
 ## Freshness — the #1 adoption risk
 
