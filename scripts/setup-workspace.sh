@@ -166,9 +166,11 @@ cat <<EOF
 
 Done. Each present repo now enforces the AGENTS.md procedure locally.
 Reminder: hooks are per-repo. CI must also run the mirror (scripts/ci-checks.sh via
-the GitHub Actions workflow or azure-pipelines.yml) in EACH repo so --no-verify
+GitHub Actions here) in EACH repo so --no-verify
 can't bypass the gates server-side. It is NOT enforced until main requires the
 checks in each repo (ADOPTING.md § 4-5).
+
+To restore Azure, move the parked ci-disabled/azure-pipelines.yml to the repo root.
 
 Next:
   - Fill in docs/integration-map.md with the cross-repo seams.

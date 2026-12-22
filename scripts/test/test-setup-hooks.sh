@@ -46,11 +46,13 @@ then ok "makes hooks executable"; else bad "makes hooks executable"; fi
 # 2) Every CI file/script the guidance names exists (it once pointed at
 #    .github/workflows/checks.yml after that file was parked — starter T-012).
 named=$(printf '%s\n' "$out" | grep -oE '[A-Za-z0-9_./-]+\.(yml|yaml|sh)' || true)
-# ci_path_ok <repo> <path>: the path exists, or it's the GitHub workflow and the repo
+# ci_path_ok <repo> <path>: the path exists, or it's a pipeline and the repo
 # keeps it at the other path (active, or parked as ADOPTING.md § 4b describes).
 ci_path_ok() {
   [ -f "$1/$2" ] && return 0
   case "$2" in
+    azure-pipelines.yml) [ -f "$1/ci-disabled/azure-pipelines.yml" ] ;;
+    ci-disabled/azure-pipelines.yml) [ -f "$1/azure-pipelines.yml" ] ;;
     .github/workflows/checks.yml) [ -f "$1/.github/workflows-disabled/checks.yml" ] ;;
     .github/workflows-disabled/checks.yml) [ -f "$1/.github/workflows/checks.yml" ] ;;
     *) return 1 ;;

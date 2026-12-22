@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Agentic Starter overview deck (15-min talk) as a .pptx.
+"""Generate the 9 Agentic Roles overview deck (15-min talk) as a .pptx.
 
 Design system: dark slate canvas, one teal accent + one amber highlight,
 generous whitespace, shape-based diagrams instead of bullet walls. Run with the
@@ -130,7 +130,7 @@ box(s, 9.8, -1.2, 5, 5, fill=PANEL, shape=MSO_SHAPE.OVAL)
 box(s, 11.2, 3.6, 3.6, 3.6, fill=TEALDK, shape=MSO_SHAPE.OVAL)
 accent_bar(s, 0.95, 2.35, w=2.0)
 text(s, 0.9, 2.55, 11.5, 2.2, [
-    [("Agentic Starter", 54, WHITE, True, False, FONTH)],
+    [("9 Agentic Roles", 54, WHITE, True, False, FONTH)],
     [("A governed framework for AI-driven development", 22, TEAL, False)],
 ], space_after=10)
 text(s, 0.9, 4.75, 11.0, 1.6, [
@@ -739,7 +739,7 @@ text(s, 1.25, 4.66, 11.0, 1.1, [
      ("AGENTS.md", 14, AMBER, True),("  (the canonical conventions)", 14, MUTE)],
     [("Then start your agent: it reads the rules and builds /docs. Until CI and branch protection are on, the gates are advisory.", 13.5, WHITE)],
 ], space_after=8, line_spacing=1.2)
-text(s, 0.9, 6.5, 11.5, 0.5, [[("Agentic Starter  —  conventions + memory + enforcement, so AI you can trust.", 13, MUTE, False, True)]])
+text(s, 0.9, 6.5, 11.5, 0.5, [[("9 Agentic Roles — run by Cerebro, built on the upstream agentic starter.", 13, MUTE, False, True)]])
 
 # ---- save ------------------------------------------------------------------
 assert SLIDE_NO == TOTAL, f"TOTAL={TOTAL} but rendered {SLIDE_NO} slides — fix TOTAL"

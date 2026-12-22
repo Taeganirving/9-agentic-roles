@@ -177,7 +177,9 @@ run_pr; expect_pass "synthetic merge head: clean PR passes"
 
 # 9) The trusted-gate block in both CI files: identical, and it takes the runner
 #    from the target branch (the PR's copy only when the target has none).
-blk_az=$(sed -n '/# BEGIN trusted-gate/,/# END trusted-gate/p' "$ci_root/azure-pipelines.yml" | sed 's/^[[:space:]]*//')
+az="$ci_root/azure-pipelines.yml"
+[ -f "$az" ] || az="$ci_root/ci-disabled/azure-pipelines.yml"
+blk_az=$(sed -n '/# BEGIN trusted-gate/,/# END trusted-gate/p' "$az" | sed 's/^[[:space:]]*//')
 gh_ci=.github/workflows-disabled/checks.yml
 [ -f "$ci_root/.github/workflows/checks.yml" ] && gh_ci=.github/workflows/checks.yml
 blk_gh=$(sed -n '/# BEGIN trusted-gate/,/# END trusted-gate/p' "$ci_root/$gh_ci" | sed 's/^[[:space:]]*//')
@@ -210,7 +212,6 @@ else bad "CI block bootstraps with the PR's runner, with a warning (rc=$rc, out:
 
 # 10) The Azure procedure step's "pr-mode" block (starter T-022) picks the PR gate or
 #     the branch scan from Azure's env vars, and fails closed when it can't tell.
-az="$ci_root/azure-pipelines.yml"
 blk_mode=$(sed -n '/# BEGIN pr-mode/,/# END pr-mode/p' "$az" | sed 's/^[[:space:]]*//')
 if [ "$(grep -c '# BEGIN pr-mode' "$az")" -eq 1 ] && printf '%s' "$blk_mode" | grep -qF '# BEGIN trusted-gate'
 then ok "pr-mode block marked once in azure-pipelines.yml, around the trusted gate"

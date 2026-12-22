@@ -34,6 +34,7 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 yml="$root/azure-pipelines.yml"
+[ -f "$yml" ] || yml="$root/ci-disabled/azure-pipelines.yml"
 n=$(grep -c '# BEGIN pr-body-check' "$yml")
 blk=$(sed -n '/# BEGIN pr-body-check/,/# END pr-body-check/p' "$yml" | sed 's/^[[:space:]]*//')
 if [ "$n" -eq 1 ] && printf '%s\n' "$blk" | grep -q '# END pr-body-check'; then ok "the pr-body-check block is marked once in azure-pipelines.yml"

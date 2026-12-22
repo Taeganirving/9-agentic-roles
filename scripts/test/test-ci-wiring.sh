@@ -31,7 +31,7 @@ bad() { fail=$((fail + 1)); printf "  FAIL: %s\n" "$1" >&2; }
 check_wiring() {
   r=$1
   ci_files=''
-  for c in azure-pipelines.yml .github/workflows/checks.yml .github/workflows-disabled/checks.yml; do
+  for c in azure-pipelines.yml ci-disabled/azure-pipelines.yml .github/workflows/checks.yml .github/workflows-disabled/checks.yml; do
     [ -f "$r/$c" ] && ci_files="$ci_files $c"
   done
   [ -n "$ci_files" ] || { echo "FAIL: no CI file found"; return 0; }
@@ -50,7 +50,7 @@ check_wiring() {
 check_pins() {
   r=$1
   ci_files=''
-  for c in azure-pipelines.yml .github/workflows/checks.yml .github/workflows-disabled/checks.yml; do
+  for c in azure-pipelines.yml ci-disabled/azure-pipelines.yml .github/workflows/checks.yml .github/workflows-disabled/checks.yml; do
     [ -f "$r/$c" ] && ci_files="$ci_files $c"
   done
   [ -n "$ci_files" ] || { echo "FAIL: no CI file found"; return 0; }
@@ -87,8 +87,11 @@ gh_workflow() {
   done
 }
 
-# check_paths <root>: the workflow lives at one path, not both.
+# check_paths <root>: each pipeline lives at one path, not both.
 check_paths() {
+  if [ -f "$1/azure-pipelines.yml" ] && [ -f "$1/ci-disabled/azure-pipelines.yml" ]; then
+    echo "FAIL: both azure-pipelines.yml and ci-disabled/azure-pipelines.yml exist"
+  fi
   if [ -f "$1/.github/workflows/checks.yml" ] && [ -f "$1/.github/workflows-disabled/checks.yml" ]; then
     echo "FAIL: both .github/workflows/checks.yml and .github/workflows-disabled/checks.yml exist"
   fi
@@ -97,7 +100,7 @@ check_paths() {
 # check_images <root>: every uncommented vmImage:/runs-on: is the same pinned image.
 check_images() {
   r=$1 all=''
-  for c in azure-pipelines.yml .github/workflows/checks.yml .github/workflows-disabled/checks.yml; do
+  for c in azure-pipelines.yml ci-disabled/azure-pipelines.yml .github/workflows/checks.yml .github/workflows-disabled/checks.yml; do
     [ -f "$r/$c" ] || continue
     imgs=$(sed -nE 's/^[[:space:]]*(vmImage|runs-on):[[:space:]]*([^[:space:]#]+).*/\2/p' "$r/$c")
     [ -n "$imgs" ] || echo "FAIL: $c names no runner image"
@@ -144,29 +147,33 @@ check_gh_privs() {
 
 # check_az_timeouts <root>: every Azure job sets timeoutInMinutes (the default is 60).
 check_az_timeouts() {
-  [ -f "$1/azure-pipelines.yml" ] || return 0
-  awk 'function report() { if (job != "" && !to) print "FAIL: azure-pipelines.yml job " job " has no timeoutInMinutes" }
-    /^  - job:/ { report(); job = $3; to = 0; next }
-    job != "" && /^    timeoutInMinutes:/ { to = 1 }
-    END { report() }' "$1/azure-pipelines.yml"
+  for pipeline in "$1/azure-pipelines.yml" "$1/ci-disabled/azure-pipelines.yml"; do
+    [ -f "$pipeline" ] || continue
+    awk 'function report() { if (job != "" && !to) print "FAIL: azure-pipelines.yml job " job " has no timeoutInMinutes" }
+      /^  - job:/ { report(); job = $3; to = 0; next }
+      job != "" && /^    timeoutInMinutes:/ { to = 1 }
+      END { report() }' "$pipeline"
+  done
 }
 
 # check_local_pin <root>: .githooks/README.md's local shellcheck steps use the CI pin.
 check_local_pin() {
-  [ -f "$1/azure-pipelines.yml" ] || return 0
-  v=$(sed -n 's/^[[:space:]]*SHELLCHECK_VERSION:[[:space:]]*//p' "$1/azure-pipelines.yml" | head -n 1)
-  h=$(sed -n 's/^[[:space:]]*SHELLCHECK_SHA256:[[:space:]]*//p' "$1/azure-pipelines.yml" | head -n 1)
-  f="$1/.githooks/README.md"
-  if [ ! -f "$f" ]; then echo "FAIL: .githooks/README.md is missing"; return 0; fi
-  grep -qF "$v" "$f" || echo "FAIL: .githooks/README.md doesn't name the CI's shellcheck $v"
-  grep -qF "$h" "$f" || echo "FAIL: .githooks/README.md doesn't give the CI's shellcheck checksum"
+  for pipeline in "$1/azure-pipelines.yml" "$1/ci-disabled/azure-pipelines.yml"; do
+    [ -f "$pipeline" ] || continue
+    v=$(sed -n 's/^[[:space:]]*SHELLCHECK_VERSION:[[:space:]]*//p' "$pipeline" | head -n 1)
+    h=$(sed -n 's/^[[:space:]]*SHELLCHECK_SHA256:[[:space:]]*//p' "$pipeline" | head -n 1)
+    f="$1/.githooks/README.md"
+    if [ ! -f "$f" ]; then echo "FAIL: .githooks/README.md is missing"; return 0; fi
+    grep -qF "$v" "$f" || echo "FAIL: .githooks/README.md doesn't name the CI's shellcheck $v"
+    grep -qF "$h" "$f" || echo "FAIL: .githooks/README.md doesn't give the CI's shellcheck checksum"
+  done
 }
 
 # check_framing <root>: the user-facing docs don't call GitHub Actions parked or unapproved.
 check_framing() {
   for f in README.md AGENTS.md ADOPTING.md .githooks/README.md .githooks/pre-commit .githooks/commit-msg \
            .githooks/pre-push scripts/setup-hooks.sh scripts/setup-workspace.sh scripts/build_deck.py \
-           tasks/T-002.md azure-pipelines.yml .github/workflows/checks.yml \
+           tasks/T-002.md azure-pipelines.yml ci-disabled/azure-pipelines.yml .github/workflows/checks.yml \
            .github/workflows-disabled/checks.yml; do
     [ -f "$1/$f" ] || continue
     grep -n -i -E 'not yet approved|unapproved|approved for (your|general|the) org|actions (is )?parked|parked (at|gh|github)|\(parked\)|ci-off' "$1/$f" \
@@ -190,7 +197,7 @@ echo "test-ci-wiring.sh"
 
 report "every suite runs in every CI file ($root)" "$(check_wiring "$root")"
 report "every CI file pins the same shellcheck ($root)" "$(check_pins "$root")"
-report "the GitHub workflow lives at one path ($root)" "$(check_paths "$root")"
+report "each pipeline lives at one path ($root)" "$(check_paths "$root")"
 report "both CI files pin the same runner image ($root)" "$(check_images "$root")"
 report "the GitHub workflow runs with least privilege ($root)" "$(check_gh_privs "$root")"
 report "every Azure job has a timeout ($root)" "$(check_az_timeouts "$root")"
@@ -310,6 +317,13 @@ expect_fail "an Azure job without a timeout is caught" "job b has no timeoutInMi
 fxg; report "fixture: a pinned, least-privilege setup passes" "$(check_paths "$tmp/fxg"; check_images "$tmp/fxg"; check_gh_privs "$tmp/fxg"; check_local_pin "$tmp/fxg"; check_framing "$tmp/fxg")"
 fxg; gw "$tmp/fxg/.github/workflows-disabled/checks.yml"
 expect_fail "both workflow paths at once is caught" "both .github/workflows/checks.yml and" "$(check_paths "$tmp/fxg")"
+fxg; mkdir -p "$tmp/fxg/ci-disabled"
+cp "$tmp/fxg/azure-pipelines.yml" "$tmp/fxg/ci-disabled/azure-pipelines.yml"
+expect_fail "both Azure paths at once is caught" "both azure-pipelines.yml and" "$(check_paths "$tmp/fxg")"
+fx; mkdir -p "$tmp/fx/ci-disabled"
+touch "$tmp/fx/scripts/test/test-b.sh"
+mv "$tmp/fx/azure-pipelines.yml" "$tmp/fx/ci-disabled/azure-pipelines.yml"
+expect_fail "an unwired suite is caught in parked Azure" "test-b.sh is not a step in ci-disabled/azure-pipelines.yml" "$(check_wiring "$tmp/fx")"
 fxg; first "$g" '    runs-on: ubuntu-24.04' '    runs-on: ubuntu-latest'
 expect_fail "a job on ubuntu-latest is caught" "uses the floating image ubuntu-latest" "$(check_images "$tmp/fxg")"
 fxg; edit_fx "$tmp/fxg/azure-pipelines.yml" 's/vmImage: ubuntu-24.04/vmImage: ubuntu-22.04/'
