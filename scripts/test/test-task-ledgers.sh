@@ -64,19 +64,19 @@ existing() {
 # Files checks 3, 5 and 6 read. Globs expand against the tree being checked.
 path_files() {  # where a dangling path would mislead a reader
   ( cd "$1" && existing . AGENTS.md README.md ADOPTING.md CLAUDE.md tasks/README.md \
-      azure-pipelines.yml .github/CODEOWNERS .github/workflows-disabled/*.yml \
+      azure-pipelines.yml ci-disabled/azure-pipelines.yml .github/CODEOWNERS .github/workflows-disabled/*.yml \
       .github/workflows/*.yml docs/*.md .claude/agents/*.md
     [ -d .starter ] && find .starter -type f -name '*.md' | sed 's#^\./##' | sort )
 }
 id_files() {  # shipped code and docs that may cite a starter task
   ( cd "$1" && existing . AGENTS.md README.md ADOPTING.md CLAUDE.md tasks/README.md \
-      tasks/_TEMPLATE.md azure-pipelines.yml .github/CODEOWNERS .github/pull_request_template.md \
+      tasks/_TEMPLATE.md azure-pipelines.yml ci-disabled/azure-pipelines.yml .github/CODEOWNERS .github/pull_request_template.md \
       .github/workflows-disabled/*.yml .github/workflows/*.yml .githooks/* scripts/*.sh scripts/test/*.sh \
       docs/*.md .claude/agents/*.md tasks/T-001*.md tasks/T-002.md )   # seeds ship to adopters
 }
 gate_files() {
   ( cd "$1" && for h in .githooks/*; do case "$h" in *.md) ;; *) existing . "$h" ;; esac; done
-    existing . scripts/*.sh azure-pipelines.yml .github/workflows-disabled/*.yml \
+    existing . scripts/*.sh azure-pipelines.yml ci-disabled/azure-pipelines.yml .github/workflows-disabled/*.yml \
       .github/workflows/*.yml .placeholder-allow )
 }
 adopter_files() {

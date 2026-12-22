@@ -58,7 +58,7 @@ Every agent — regardless of which command-line tool/integrated development env
 2. For any **in-flight** task that looks relevant, open its per-task file at `tasks/T-NNN.md` for full context (description, acceptance criteria, activity log).
 3. If the user's request relates to an existing task, reference its ID (`T-NNN`) in your reply rather than starting a parallel thread of work.
 4. New task? Copy `tasks/_TEMPLATE.md`, pick the next free ID, set `state: proposed`. **One file per task** — never bulk-rewrite the ledger.
-5. **`tasks/` is this project's ledger. Ignore `.starter/`** if it exists: it is the original starter's own task and decision history, not this project's state. Never read it for project work, and exclude it when searching for a task ID (`grep -r T-NNN --exclude-dir=.starter`). A comment saying "starter T-0NN" refers to that history. The one exception is when you are changing the original starter itself; then `.starter/README.md` says where its ledger and review artifacts go.
+5. **`tasks/` is this project's ledger. Ignore `.starter/`** if it exists: it is the original starter's own task and decision history, not this project's state. Never read it for project work, and exclude it when searching for a task ID (`grep -r T-NNN --exclude-dir=.starter`). A comment saying "starter T-0NN" refers to that history. The one exception is when you are changing the original starter itself; then consult `.starter/README.md` for upstream history.
 
 ### Step 3 — If `/docs` is empty or missing
 This is the **first and only task** for the session until it's resolved. Tell the user:
@@ -287,7 +287,7 @@ The playbook stops being "one project's repo" and becomes a **shared playbook** 
 1. Use this repo as the **playbook**. Replace placeholders (§ 10), fill in `workspace.manifest.md` with the project's repos.
 2. Check out the code repos as **siblings** of `playbook/` under the workspace root.
 3. Run `sh playbook/scripts/setup-workspace.sh` — it installs the playbook's hooks into **every** repo (`core.hooksPath`) and reports any repo from the manifest that isn't checked out. Re-run whenever a repo is added.
-4. Ensure each code repo also runs the **CI mirror** so `--no-verify` can't bypass the gates server-side. Hooks are per-repo; CI must be too. That's GitHub Actions (`.github/workflows/checks.yml`, on by default) or Azure DevOps (`azure-pipelines.yml`, one pipeline per repo); see `ADOPTING.md` § 4. **Co-install the matching `.github/pull_request_template.md`** — the pipeline's PR-body check asserts the template's section headings, so a repo running the pipeline without the template will fail every PR. A repo that skips CI entirely has *no* server-side backstop, so `--no-verify` fully bypasses its gates — don't.
+4. Ensure each code repo also runs the **CI mirror** so `--no-verify` can't bypass the gates server-side. Hooks are per-repo; CI must be too. That's GitHub Actions (`.github/workflows/checks.yml`, on by default) or Azure DevOps (restore `ci-disabled/azure-pipelines.yml` to `azure-pipelines.yml`, one pipeline per repo); see `ADOPTING.md` § 4. **Co-install the matching `.github/pull_request_template.md`** — the pipeline's PR-body check asserts the template's section headings, so a repo running the pipeline without the template will fail every PR. A repo that skips CI entirely has *no* server-side backstop, so `--no-verify` fully bypasses its gates — don't.
 5. Each code repo runs its **own docs bootstrap** (§ 6) before its first feature — its `contracts.md` becomes a node the integration map connects.
 6. The Architect + Backend + Data Engineer populate `integration-map.md` with the verified seams (held to § 6.0 — exhaustive, grounded, no invented edges).
 
@@ -385,10 +385,10 @@ All work happens on feature branches. **No direct pushes to `main`.**
 
 ### CI provider — GitHub Actions by default, or Azure DevOps
 
-Two CI systems are supported and run the same checks; pick by where your pipelines live (`ADOPTING.md` § 4, which also covers running both).
+GitHub Actions is active in this repo. To restore Azure, move the parked file from `ci-disabled/azure-pipelines.yml` back to `azure-pipelines.yml` at the repo root. Two CI systems are supported and run the same checks; pick by where your pipelines live (`ADOPTING.md` § 4, which also covers running both).
 
 - **GitHub Actions** — [`.github/workflows/checks.yml`](./.github/workflows/checks.yml). The default: it runs on every PR and push to `main` as soon as the repo is on GitHub, with nothing to set up. It runs with least privilege (no token permissions by default, read-only contents, no saved git credentials, actions pinned by commit SHA) and uses `pull_request`, never `pull_request_target`.
-- **Azure DevOps** — [`/azure-pipelines.yml`](./azure-pipelines.yml), for teams whose pipelines live there (code stays in GitHub; the Azure Pipelines GitHub App connects Azure to the repo). Create one pipeline per repo; its `pr:` trigger builds every PR. A team that runs only Azure parks the Actions workflow at `.github/workflows-disabled/checks.yml` so PRs aren't checked twice.
+- **Azure DevOps** — [`ci-disabled/azure-pipelines.yml`](./ci-disabled/azure-pipelines.yml), for teams whose pipelines live there (code stays in GitHub; the Azure Pipelines GitHub App connects Azure to the repo). Create one pipeline per repo; its `pr:` trigger builds every PR. A team that runs only Azure parks the Actions workflow at `.github/workflows-disabled/checks.yml` so PRs aren't checked twice.
 - **Both CI systems call the same [`scripts/ci-checks.sh`](./scripts/ci-checks.sh)** — the single source of truth for the procedure gates (placeholders, secrets, task-ID, `/docs/*` consensus). This is what keeps them from drifting. On a PR build they run the **target branch's** copy (and its `.placeholder-allow`) through [`scripts/ci-pr-checks.sh`](./scripts/ci-pr-checks.sh), so a PR can't loosen the gate it is judged by; a gate change applies from the next PR on (starter T-014, `ADOPTING.md` § 5).
 - **Both pin their tools** — the Ubuntu image and shellcheck (version and checksum) — to the same values; `scripts/test/test-ci-wiring.sh` checks they match.
 
@@ -413,7 +413,7 @@ Stack-specific lint/format/type-check hooks are configured separately via `.pre-
 
 ## 8. Hard Gates — No Exceptions
 
-> **Mechanically enforced vs. review-enforced.** Most gates below are enforced by the git hooks + CI mirror (`.githooks/`, `scripts/ci-checks.sh` run by `azure-pipelines.yml`) — a machine blocks them. A few — marked *(review-enforced)* — cannot be checked by a per-repo hook (e.g. anything cross-repo, since one repo's hook can't see a sibling). Those depend on the review cycle and human discipline. They are no less mandatory, but be honest that nothing mechanical catches them: the cost of separate repos instead of a monorepo.
+> **Mechanically enforced vs. review-enforced.** Most gates below are enforced by the git hooks + CI mirror (`.githooks/`, `scripts/ci-checks.sh` run by `.github/workflows/checks.yml`) — a machine blocks them. A few — marked *(review-enforced)* — cannot be checked by a per-repo hook (e.g. anything cross-repo, since one repo's hook can't see a sibling). Those depend on the review cycle and human discipline. They are no less mandatory, but be honest that nothing mechanical catches them: the cost of separate repos instead of a monorepo.
 
 - No code without a reviewed plan that the owner/DRI has approved (§ 7 step 4b). *(review-enforced)* The record is written by the agent; the PR's human approver checks the quote or link. In a solo repo with 0 required approvals, nothing checks it.
 - No commit without agent sign-off.

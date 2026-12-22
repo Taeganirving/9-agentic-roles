@@ -93,7 +93,7 @@ expect_run() {
 }
 
 # 1) The list names the deck suite, this script and both CI files; CODEOWNERS covers it.
-for f in scripts/test/test-deck.sh scripts/ci-deck-needed.sh azure-pipelines.yml .github/workflows/checks.yml; do
+for f in scripts/test/test-deck.sh scripts/ci-deck-needed.sh azure-pipelines.yml ci-disabled/azure-pipelines.yml .github/workflows/checks.yml; do
   if printf '%s\n' "$triggers" | grep -qx "$f"; then ok "--list names $f"; else bad "--list names $f"; fi
 done
 if grep -q '^/scripts/ci-\*\.sh[[:space:]]' "$playbook_src/.github/CODEOWNERS"; then ok "CODEOWNERS routes scripts/ci-*.sh, this script included"
@@ -174,12 +174,14 @@ expect_run "grep failing: run, never an empty skip"
 #    an explicit skip verdict writes the marker.
 gh_ci=.github/workflows-disabled/checks.yml
 [ -f "$playbook_src/.github/workflows/checks.yml" ] && gh_ci=.github/workflows/checks.yml
-blk_az=$(sed -n '/# BEGIN deck-gate/,/# END deck-gate/p' "$playbook_src/azure-pipelines.yml" | sed 's/^[[:space:]]*//')
+az_ci=azure-pipelines.yml
+[ -f "$playbook_src/$az_ci" ] || az_ci=ci-disabled/azure-pipelines.yml
+blk_az=$(sed -n '/# BEGIN deck-gate/,/# END deck-gate/p' "$playbook_src/$az_ci" | sed 's/^[[:space:]]*//')
 blk_gh=$(sed -n '/# BEGIN deck-gate/,/# END deck-gate/p' "$playbook_src/$gh_ci" | sed 's/^[[:space:]]*//')
 if [ -n "$blk_az" ] && [ "$blk_az" = "$blk_gh" ]; then ok "deck-gate block present and identical in both CI files"
 else bad "deck-gate block present and identical in both CI files"; fi
 # The marker the gate writes is the one the suite step reads, in each file.
-for pair in "azure-pipelines.yml|DECK_SKIP_FILE: \$(Agent.TempDirectory)/deck-skip|t=\"\$(Agent.TempDirectory)\"" \
+for pair in "$az_ci|DECK_SKIP_FILE: \$(Agent.TempDirectory)/deck-skip|t=\"\$(Agent.TempDirectory)\"" \
             "$gh_ci|DECK_SKIP_FILE: \${{ runner.temp }}/deck-skip|t=\"\$RUNNER_TEMP\""; do
   f=${pair%%|*}; rest=${pair#*|}; want_env=${rest%%|*}; want_t=${rest#*|}
   # shellcheck disable=SC2016  # the $t is the block's literal text

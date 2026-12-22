@@ -16,7 +16,8 @@ cat <<EOF
 Hooks installed.
   git will now use .githooks/ for pre-commit, commit-msg, and pre-push.
   CI mirror: scripts/ci-checks.sh, run by GitHub Actions (.github/workflows/checks.yml)
-  or Azure DevOps (azure-pipelines.yml). NOT enforced until main requires its
+  in this repo. Restore Azure by moving ci-disabled/azure-pipelines.yml back to
+  azure-pipelines.yml at the repo root. CI is NOT enforced until main requires its
   checks (ADOPTING.md § 4-5).
 
 To opt out (not recommended):

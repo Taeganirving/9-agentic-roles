@@ -154,7 +154,11 @@ EOF
 out=$(run_sut "$root")
 named=$(printf '%s\n' "$out" | grep -oE '[A-Za-z0-9_./-]+\.(yml|yaml|sh)' || true)
 missing_paths=''
-for p in $named; do [ -f "$playbook_src/$p" ] || missing_paths="$missing_paths $p"; done
+for p in $named; do
+  [ -f "$playbook_src/$p" ] && continue
+  if [ "$p" = ci-disabled/azure-pipelines.yml ] && [ -f "$playbook_src/azure-pipelines.yml" ]; then continue; fi
+  missing_paths="$missing_paths $p"
+done
 if [ -n "$named" ] && [ -z "$missing_paths" ]; then ok "closing guidance names only CI files that exist"
 else bad "closing guidance names missing CI file(s):${missing_paths:- none named}"; fi
 rm -rf "$root"

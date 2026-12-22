@@ -19,9 +19,9 @@ Use it as a template or copy the tree into a fresh repo. Keep the directory layo
 `LICENSE` is the playbook's MIT license (the copyright line stays — MIT requires it). Keep it, because MIT requires the notice to stay
 with copies of these files. Your own code can carry whatever terms you choose.
 
-The `.starter/` folder is the original starter's own task and decision history. Nothing depends on it. Keep it as history, or remove it with `git rm -r .starter` in your first PR. Agents ignore it either way.
+The slim `.starter/` archive credits Drew Curley’s agentic-playbook and retains ADR 0004, the workspace review and starter T-026 with its index. Keep it to run the owner approval checks. Earlier records are available in Git history and upstream.
 
-**Then decide about the overview deck.** It describes the original starter, not your projects, and
+**Then decide about the overview deck.** It introduces 9 Agentic Roles and credits the upstream starter, and
 nothing depends on it. CI builds and compares it only on PRs that touch it or its CI
 wiring (`scripts/ci-deck-needed.sh` lists those files); other PRs get a quick SKIP. To drop it, remove all three files in one PR:
 `git rm Agentic-Starter-Overview.pptx scripts/build_deck.py scripts/requirements-deck.txt`.
@@ -55,6 +55,8 @@ Hooks are the *local* gate; they do **not** survive `--no-verify`. The server-si
 backstop is steps 4–5.
 
 ## 4. Turn on server-side CI: pick one
+GitHub Actions is active in this repo. To restore Azure, move the parked file from `ci-disabled/azure-pipelines.yml` back to `azure-pipelines.yml` at the repo root.
+
 **Org blocks GitHub Actions, or your pipelines already live in Azure DevOps? Use 4b. Otherwise use 4a.**
 Both run the same checks (`scripts/ci-checks.sh`, shellcheck and the fixture suites, the
 deck, the PR-body template). Running both is allowed but checks every PR twice; do it only

@@ -25,6 +25,7 @@ scripts/requirements-deck.txt
 scripts/test/test-deck.sh
 scripts/ci-deck-needed.sh
 azure-pipelines.yml
+ci-disabled/azure-pipelines.yml
 .github/workflows/checks.yml
 .github/workflows-disabled/checks.yml
 .github/CODEOWNERS

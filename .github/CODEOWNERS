@@ -18,6 +18,7 @@
 # define the check the PR is judged by: changing them needs the people who own the
 # gates. Every line names both owners (last match wins, so no line may drop one).
 # `*` above already requires a default reviewer; this routes gate changes further.
+/ci-disabled/azure-pipelines.yml   @Taeganirving
 /azure-pipelines.yml            @Taeganirving
 /scripts/ci-*.sh                @Taeganirving
 /scripts/requirements-deck.*    @Taeganirving

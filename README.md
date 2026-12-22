@@ -29,7 +29,7 @@ The fast path from adoption to first agent session. Everything else in this READ
 
 ```sh
 # 1. Copy this starter into your repo (or use it as a template).
-# The .starter/ folder is the original starter's own history; agents ignore it. Keep it or remove it with git rm -r .starter — nothing depends on it. (ADOPTING.md § 1)
+# .starter/ retains selected upstream records, including the owner approval test fixture (ADOPTING.md § 1).
 # 2. Replace placeholders:
 grep -rl --exclude-dir=.starter '\[insert ' . | xargs $EDITOR   # fill in stack, handles, product name
 # 3. Install the procedure hooks (one-time):
@@ -62,7 +62,8 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 ├── README.md                       # This file — orientation and walkthrough.
 ├── workspace.manifest.md           # Multi-repo only: the project's repo roster (see AGENTS.md § 6.5).
 ├── .gitignore                      # Ignores .claude/settings.local.json, .env*, etc.
-├── azure-pipelines.yml             # CI on Azure DevOps — the same checks, for teams whose pipelines live there.
+├── ci-disabled/
+│   └── azure-pipelines.yml         # Azure DevOps pipeline, parked for optional use.
 ├── .github/
 │   ├── CODEOWNERS                  # Human review routing — replace placeholders with real handles.
 │   ├── pull_request_template.md    # Pull-request template with agent sign-offs + redline check.
@@ -100,7 +101,7 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 │   ├── T-001.md                    # Parent: bootstrap /docs/ folder.
 │   ├── T-001.1.md … T-001.17.md    # Seeded bootstrap subtasks (Tier 1 + Tier 2; T-001.17 = contracts.md).
 │   └── T-002.md                    # Seeded: adopt the workspace model (multi-repo only).
-├── .starter/                       # NOT this project's: the original starter's own tasks/ADRs/reviews. # Kept as history; agents ignore it either way.
+├── .starter/                       # Upstream origin, ADR 0004, workspace review and starter T-026 with its index.
 └── docs/
     ├── README.md                   # Convention for the project's living docs + the Grounding & Completeness Protocol.
     │                               # Agents read every file in /docs/ at session start.
@@ -148,7 +149,7 @@ Most real projects are **one product across several repos** that can't easily be
 1. Use this repo as the **playbook**; fill in `workspace.manifest.md` with your repos (WDD 131, CSE 212, CSE 351, Wake Up).
 2. Check the code repos out as **siblings** of `playbook/`.
 3. Run `sh playbook/scripts/setup-workspace.sh` — installs hooks into every repo, reports any that are missing. Re-run after cloning on a new machine or adding a repo.
-4. Turn on the CI mirror in each repo (GitHub Actions by default, or Azure DevOps `azure-pipelines.yml`; `ADOPTING.md` § 4), populate `integration-map.md`, and run each repo's own docs bootstrap. Tracked by the seeded task `tasks/T-002.md`.
+4. GitHub Actions is active in this repo. To restore Azure, move the parked file from `ci-disabled/azure-pipelines.yml` back to `azure-pipelines.yml` at the repo root. Turn on the CI mirror in each repo (see `ADOPTING.md` § 4), populate `integration-map.md`, and run each repo's own docs bootstrap. Tracked by the seeded task `tasks/T-002.md`.
 
 **Honest limit:** git enforcement is per-repo, so hooks install per-repo (the script does it) and a cross-repo change is two coordinated pull requests, not one atomic commit. The integration map + regression-safety check keep them in step.
 
@@ -201,7 +202,7 @@ You ask the agent to implement a feature. It does this:
 8. **Commits** with a message that references the task identifier: `feat(area): one-line summary T-NNN`. The commit-msg hook blocks any commit missing a Task identifier.
 9. **Pushes only after Taegan's explicit approval for that push.**
 10. **Opens a pull request** using `.github/pull_request_template.md` — which already includes slots for all 9 agent sign-offs, 7 strategic lenses (for major decisions), the review artifact link, the regression-safety / contracts-touched section, risk classification, and an explicit redline-cross check.
-11. **At least one human reviewer** approves per `.github/CODEOWNERS`. Continuous Integration runs the procedure mirror (`scripts/ci-checks.sh`, via GitHub Actions or Azure DevOps) — placeholders, secrets, task identifier, `/docs/*` consensus assertion, pull-request template completeness — all server-side, and bypass-proof once `main` requires the checks (`ADOPTING.md` § 5).
+11. **At least one human reviewer** approves per `.github/CODEOWNERS`. Continuous Integration runs the procedure mirror (`scripts/ci-checks.sh`, via GitHub Actions here) — placeholders, secrets, task identifier, `/docs/*` consensus assertion, pull-request template completeness — all server-side, and bypass-proof once `main` requires the checks (`ADOPTING.md` § 5).
 
 You'll notice the procedure feels heavy on the first pull request and natural by the third. The friction is calibrated to catch the failures that are expensive in this kind of work.
 
