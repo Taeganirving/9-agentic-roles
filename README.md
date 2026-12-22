@@ -161,7 +161,7 @@ Most real projects are **one product across several repos** that can't easily be
 Both required for every non-lightweight pull request:
 
 - **Agent review** — the 3-round, 9-specialist cycle defined in `AGENTS.md` § 2. Gates domain expertise and redline compliance.
-- **Human review** — at least one approver per `.github/CODEOWNERS`. Gates judgment and accountability.
+- **Human review** — at least one approver per `.github/CODEOWNERS` once a second maintainer joins (0 required approvals while solo because GitHub forbids self-approval). Gates judgment and accountability.
 
 Agent sign-off does not replace human review. Both are required.
 
@@ -201,7 +201,7 @@ You ask the agent to implement a feature. It does this:
 8. **Commits** with a message that references the task identifier: `feat(area): one-line summary T-NNN`. The commit-msg hook blocks any commit missing a Task identifier.
 9. **Pushes only after Taegan's explicit approval for that push.**
 10. **Opens a pull request** using `.github/pull_request_template.md` — which already includes slots for all 9 agent sign-offs, 7 strategic lenses (for major decisions), the review artifact link, the regression-safety / contracts-touched section, risk classification, and an explicit redline-cross check.
-11. **At least one human reviewer** approves per `.github/CODEOWNERS`. Continuous Integration runs the procedure mirror (`scripts/ci-checks.sh`, via GitHub Actions or Azure DevOps) — placeholders, secrets, task identifier, `/docs/*` consensus assertion, pull-request template completeness — all server-side, and bypass-proof once `main` requires the checks (`ADOPTING.md` § 5).
+11. **At least one human reviewer** approves per `.github/CODEOWNERS` once a second maintainer joins (0 required approvals while solo because GitHub forbids self-approval). Continuous Integration runs the procedure mirror (`scripts/ci-checks.sh`, via GitHub Actions or Azure DevOps) — placeholders, secrets, task identifier, `/docs/*` consensus assertion, pull-request template completeness — all server-side, and bypass-proof once `main` requires the checks (`ADOPTING.md` § 5).
 
 You'll notice the procedure feels heavy on the first pull request and natural by the third. The friction is calibrated to catch the failures that are expensive in this kind of work.
 
@@ -260,7 +260,7 @@ For typo fixes, lockfile bumps, comment-only edits, formatter-only churn, and ge
 
 - No code without a reviewed plan that the owner/DRI has approved.
 - No commit without agent sign-off.
-- No merge without at least one human approver per `.github/CODEOWNERS`.
+- No merge without at least one human approver per `.github/CODEOWNERS` once a second maintainer joins (0 required approvals while solo because GitHub forbids self-approval).
 - No commit without passing automated tests.
 - No manual-only testing — every test runs in Continuous Integration.
 - No intentional tech debt — build it right or don't build it.
