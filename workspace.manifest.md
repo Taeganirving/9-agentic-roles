@@ -14,7 +14,7 @@ If your project is a SINGLE repo, you don't need a workspace or this file — th
 playbook works repo-local out of the box. See AGENTS.md § 0.
 -->
 
-# Workspace Manifest — 9 Agentic Roles: Taegan Irving's projects
+# Workspace Manifest — 9 Agentic Roles
 
 > **What this is.** This playbook repo is the shared, team-committed home of the
 > conventions, the 9-agent team, and the cross-repo integration map for a single
@@ -24,17 +24,14 @@ playbook works repo-local out of the box. See AGENTS.md § 0.
 
 ## Project
 
-- **Name:** 9 agentic roles — Taegan Irving's coursework and game work
+- **Name:** 9 Agentic Roles
 - **Playbook repo:** https://github.com/Taeganirving/9-agentic-roles
 - **Workspace layout:** repos are siblings of `playbook/` in a parent folder (see below).
 
 ```
 <workspace-root>/
 ├── playbook/        # this repo — policy, agents, hooks, integration-map.md
-├── WDD-131/         # checked out on the MacBook, not in this VM workspace
-├── cse212-final/
-├── cse351/          # local working copies only, no GitHub repo verified
-└── wake-up/
+└── [insert repo dir]/
 ```
 
 ## Repositories in this project
@@ -45,11 +42,7 @@ playbook works repo-local out of the box. See AGENTS.md § 0.
 
 | dir | role | git URL | default branch | contracts doc |
 |-----|------|---------|----------------|---------------|
-| `playbook` | Shared playbook | https://github.com/Taeganirving/9-agentic-roles | `main` | `docs/contracts.md` (TBD — playbook docs not bootstrapped yet) |
-| `WDD-131` | WDD 131 coursework | https://github.com/Taeganirving/WDD-131 | `main` | `docs/contracts.md` (TBD) |
-| `cse212-final` | CSE 212 final project | https://github.com/byui-cse-212/f26-final-Taeganirving (private org repo) | `main` (verify) | `docs/contracts.md` (TBD) |
-| `cse351` | CSE 351 coursework | TBD (no GitHub repo verified; local working copies `cse351-prove10/`, `cse351-prove14/` only) | — | `docs/contracts.md` (TBD) |
-| `wake-up` | Wake Up game | https://github.com/Taeganirving/wake-up | `main` | `docs/contracts.md` (TBD) |
+| `[insert repo dir]` | [insert role] | [insert git URL] | [insert default branch] | `docs/contracts.md` (TBD) |
 
 ## Cross-repo truth
 
@@ -66,4 +59,4 @@ playbook works repo-local out of the box. See AGENTS.md § 0.
 ## Maintenance
 
 - Adding a repo to the project? Add a row here, run `scripts/setup-workspace.sh`, and add its edges to `integration-map.md`. This is a `/docs`-adjacent change — run it through the review cycle.
-- This manifest is committed to the playbook repo and shared across Taegan's projects. It is the single source of truth for "what repos make up this project."
+- This manifest is committed to the playbook repo. It is the single source of truth for "what repos make up this project."
