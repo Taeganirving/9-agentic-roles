@@ -8,7 +8,7 @@
 
 | ID | Title | Owner | Tier | State | Branch | PR |
 |----|-------|-------|------|-------|--------|----|
-| _none_ | | | | | | |
+| [T-004](./T-004.md) | Delete settings placeholders and align solo-review wording | review-coordinator | — | in-review | `fix/settings-solo-review-dec22` | — |
 
 ## Backlog — Tier 1 (blocks feature work)
 
