@@ -1,11 +1,11 @@
 # 9 Agentic Roles
 
-Taegan Irving's playbook for AI-assisted coding: nine specialist roles worn in sequence by one agent (Codex), with Taegan deciding and Flux as Review Coordinator gating every push. Works two ways:
+Taegan Irving's playbook for AI-assisted coding: nine specialist roles worn in sequence by one agent (Codex), with Taegan deciding and Cerebro as Review Coordinator gating every push. Works two ways:
 
 - **Single repo** — the playbook lives in the project repo; `/docs`, `/tasks`, and code live together.
 - **Multi-repo project (workspace model)** — use it as a **shared playbook** that governs a project split across several repos (e.g. `web` / `api` / `infra`) without merging them. The playbook holds project-wide docs + a **cross-repo integration map**; each code repo adopts the playbook's conventions and hooks and keeps its own living memory. This is how a team gets AI to work *across all repos of one project* and make **well-informed** cross-repo changes — an agent changing a contract in one repo *sees which sibling repos consume it* and follows a producer-before-consumer protocol. (Cross-repo safety is **review-enforced, not mechanically guaranteed** — enforcement is per-repo; see the honest limits in [`AGENTS.md` § 6.5](./AGENTS.md).) See the [workspace section below](#multi-repo-the-workspace-model).
 
-Taegan decides (president); Flux is vice president/delegator and the Review Coordinator; Codex does all coding.
+Taegan decides (president); Cerebro is vice president/delegator and the Review Coordinator; Codex does all coding.
 
 It encodes:
 
@@ -57,6 +57,7 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 .
 ├── AGENTS.md                       # ⭐ Canonical project conventions. Read this first.
 ├── ADOPTING.md                     # ⭐ Adopt→enforced checklist. Do this when adopting the playbook.
+├── Agentic-Starter-Overview.pptx   # Inherited starter overview deck, kept as provenance.
 ├── LICENSE                         # MIT.
 ├── CLAUDE.md                       # Thin pointer to AGENTS.md so Claude Code uses the same procedure.
 ├── README.md                       # This file — orientation and walkthrough.
@@ -64,7 +65,7 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 ├── .gitignore                      # Ignores .claude/settings.local.json, .env*, etc.
 ├── azure-pipelines.yml             # CI on Azure DevOps — the same checks, for teams whose pipelines live there.
 ├── .github/
-│   ├── CODEOWNERS                  # Human review routing — replace placeholders with real handles.
+│   ├── CODEOWNERS                  # Human review routing — @Taeganirving.
 │   ├── pull_request_template.md    # Pull-request template with agent sign-offs + redline check.
 │   └── workflows/
 │       └── checks.yml              # CI on GitHub Actions (default) — server-side mirror of .githooks/.
@@ -78,7 +79,7 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 │   ├── setup-hooks.sh              # Single repo: git config core.hooksPath .githooks
 │   ├── setup-workspace.sh          # Multi-repo: install hooks into every repo in the manifest.
 │   ├── ci-checks.sh                # Shared CI gate logic — called by GitHub Actions and Azure DevOps.
-│   └── test/test-setup-workspace.sh# Fixture tests for setup-workspace.sh.
+│   └── test/                       # 14 fixture test files (hooks, CI checks, setup scripts, task ledgers, deck).
 ├── .pre-commit-config.yaml         # Optional pre-commit framework template (stack lint/format).
 ├── .claude/
 │   ├── settings.json               # Project-level Claude Code settings (committed).
@@ -99,7 +100,8 @@ It is calibrated for **high-stakes, worldwide, enterprise** software work. There
 │   ├── _TEMPLATE.md                # Copy this for new tasks.
 │   ├── T-001.md                    # Parent: bootstrap /docs/ folder.
 │   ├── T-001.1.md … T-001.17.md    # Seeded bootstrap subtasks (Tier 1 + Tier 2; T-001.17 = contracts.md).
-│   └── T-002.md                    # Seeded: adopt the workspace model (multi-repo only).
+│   ├── T-002.md                    # Seeded: adopt the workspace model (multi-repo only).
+│   └── T-003.md                    # Completed rebrand task, PR #1.
 ├── .starter/                       # NOT this project's: the original starter's own tasks/ADRs/reviews. # Kept as history; agents ignore it either way.
 └── docs/
     ├── README.md                   # Convention for the project's living docs + the Grounding & Completeness Protocol.
@@ -145,7 +147,7 @@ Most real projects are **one product across several repos** that can't easily be
 
 **Adopting it (low-friction, mostly scripted):**
 
-1. Use this repo as the **playbook**; fill in `workspace.manifest.md` with your repos (WDD 131, CSE 212, CSE 351, Wake Up).
+1. Use this repo as the **playbook**; fill in `workspace.manifest.md` with your repos.
 2. Check the code repos out as **siblings** of `playbook/`.
 3. Run `sh playbook/scripts/setup-workspace.sh` — installs hooks into every repo, reports any that are missing. Re-run after cloning on a new machine or adding a repo.
 4. Turn on the CI mirror in each repo (GitHub Actions by default, or Azure DevOps `azure-pipelines.yml`; `ADOPTING.md` § 4), populate `integration-map.md`, and run each repo's own docs bootstrap. Tracked by the seeded task `tasks/T-002.md`.

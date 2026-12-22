@@ -43,7 +43,7 @@
 
 | ID | Title | Owner | Tier | Branch | PR | Review |
 |----|-------|-------|------|--------|----|--------|
-| _none yet_ | | | | | | |
+| [T-003](./T-003.md) | Rebrand playbook as 9 agentic roles (Taegan Irving) | review-coordinator | — | rebrand/9-agentic-roles | #1 | — |
 
 ## Cancelled / Superseded
 

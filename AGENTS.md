@@ -79,7 +79,7 @@ No agent may add, edit, or remove anything in `/docs` unilaterally. Every change
 
 Every significant piece of work is reviewed by these 9 specialists before it ships. Each owns a domain and **wins** conflicts within it (§ 3).
 
-> **How Taegan runs the nine roles:** the nine roles are hats worn in sequence by one agent (Codex), not nine separate agents. Taegan decides (president); Flux is vice president/delegator and the Review Coordinator who gates pushes and verifies against the rubric/spec; Codex does all coding. The 'parallel within a round' wording in § 2 and the agent files describes Claude Code subagents; in Taegan's Codex setup the same rounds run role-by-role in sequence.
+> **How Taegan runs the nine roles:** the nine roles are hats worn in sequence by one agent (Codex), not nine separate agents. Taegan decides (president); Cerebro is vice president/delegator and the Review Coordinator who gates pushes and verifies against the rubric/spec; Codex does all coding. The 'parallel within a round' wording in § 2 and the agent files describes Claude Code subagents; in Taegan's Codex setup the same rounds run role-by-role in sequence.
 
 | # | Agent | Role | Wins on |
 |---|-------|------|---------|
@@ -485,8 +485,8 @@ This starter is intentionally stack-neutral. Replace the bracketed placeholders 
 | Playwright | Playwright / Cypress / Selenium / etc. |
 | pip | pnpm / npm / yarn / pip / poetry / cargo / etc. |
 | Python 3.12+ | TypeScript / Python / Go / Rust / etc. |
-| Taegan Irving — solo; Flux as Review Coordinator, Codex as builder | Who runs this playbook |
-| WDD 131 / CSE 212 / CSE 351 coursework and the Wake Up game | The projects this playbook governs (see workspace.manifest.md) |
+| Taegan Irving — solo; Cerebro as Review Coordinator, Codex as builder | Who runs this playbook |
+| The repos listed in workspace.manifest.md (filled in per workspace) | The projects this playbook governs (see workspace.manifest.md) |
 | Developers modernizing legacy applications | Who this product is for |
 | Environment variables and a gitignored .env file | AWS Secrets Manager / GCP Secret Manager / Vault / Doppler / 1Password / etc. |
 | `[insert repo-N dir]` / `[insert role …]` / `[insert git URL]` *(workspace model)* | The repos that make up the project — fill in `workspace.manifest.md` and `docs/integration-map.md`. |
